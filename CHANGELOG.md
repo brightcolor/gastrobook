@@ -1,6 +1,6 @@
 # Changelog
 
-## [@@VERSION@@] – 2026-12-01
+## [1.145.0] – 2026-12-01
 
 ### Saison einmalig mit Jahreszahl
 
