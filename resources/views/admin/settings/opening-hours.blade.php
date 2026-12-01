@@ -193,7 +193,7 @@
                             </select>
                         </x-field>
                         <div data-show-if="repeats_yearly:0" @if(old('repeats_yearly', '1') !== '0') hidden @endif>
-                            <x-field name="start_year" id="saison-neu-start-year" label="Jahr" type="number" :min="$seasonYears[0]" :max="$seasonYears[1]" inputmode="numeric" :value="$today->year" class="w-28" />
+                            <x-field name="start_year" id="saison-neu-start-year" label="Jahr" type="number" :min="$seasonYears[0]" :max="$seasonYears[1]" inputmode="numeric" :value="$today->year" class="w-32" />
                         </div>
                     </div>
                 </fieldset>
@@ -209,7 +209,7 @@
                             </select>
                         </x-field>
                         <div data-show-if="repeats_yearly:0" @if(old('repeats_yearly', '1') !== '0') hidden @endif>
-                            <x-field name="end_year" id="saison-neu-end-year" label="Jahr" type="number" :min="$seasonYears[0]" :max="$seasonYears[1]" inputmode="numeric" :value="$today->year" class="w-28" />
+                            <x-field name="end_year" id="saison-neu-end-year" label="Jahr" type="number" :min="$seasonYears[0]" :max="$seasonYears[1]" inputmode="numeric" :value="$today->year" class="w-32" />
                         </div>
                     </div>
                 </fieldset>
