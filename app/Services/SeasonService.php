@@ -9,10 +9,11 @@ use App\Models\SeasonPeriod;
 use Carbon\CarbonImmutable;
 
 /**
- * Buchbare Saisons: wiederkehrende Fenster je Standort. Ein Tag ist buchbar,
- * wenn er in mindestens ein Fenster fällt. Ohne Fenster gilt keine
- * Einschränkung (abwärtskompatibel). Verglichen wird über Monat*100+Tag, damit
- * Fenster über den Jahreswechsel natürlich funktionieren.
+ * Buchbare Saisons: Fenster je Standort, jährlich oder einmalig. Ein Tag ist
+ * buchbar, wenn er in mindestens ein Fenster fällt. Ohne Fenster gilt keine
+ * Einschränkung (abwärtskompatibel). Jährliche Fenster werden über
+ * Monat*100+Tag verglichen, damit der Jahreswechsel natürlich funktioniert;
+ * einmalige über das ganze Datum.
  */
 class SeasonService
 {
@@ -24,10 +25,8 @@ class SeasonService
             return true;
         }
 
-        $md = $localDate->month * 100 + $localDate->day;
-
         foreach ($periods as $period) {
-            if ($this->withinWindow($md, $period)) {
+            if ($this->withinWindow($localDate, $period)) {
                 return true;
             }
         }
@@ -48,8 +47,8 @@ class SeasonService
 
         $day = $fromLocal->startOfDay();
 
-        // Ein voller Jahreskreis genügt, um bei jedem Fenster den nächsten
-        // Start zu treffen.
+        // Ein voller Jahreskreis genügt, um bei jedem jährlichen Fenster den
+        // nächsten Start zu treffen.
         for ($i = 0; $i <= 366; $i++) {
             if ($this->isBookable($location, $day)) {
                 return $day;
@@ -57,7 +56,15 @@ class SeasonService
             $day = $day->addDay();
         }
 
-        return null;
+        // Ein einmaliges Fenster kann weiter als ein Jahr entfernt beginnen.
+        $later = $location->seasonPeriods
+            ->reject(fn (SeasonPeriod $period) => $period->repeatsYearly())
+            ->map(fn (SeasonPeriod $period) => $fromLocal->startOfDay()->setDate($period->start_year, $period->start_month, $period->start_day))
+            ->filter(fn (CarbonImmutable $start) => $start->gte($fromLocal->startOfDay()))
+            ->sortBy(fn (CarbonImmutable $start) => $start->getTimestamp())
+            ->first();
+
+        return $later;
     }
 
     /**
@@ -90,10 +97,17 @@ class SeasonService
         return $first === null || $last === null ? null : ['first' => $first, 'last' => $last];
     }
 
-    private function withinWindow(int $md, SeasonPeriod $period): bool
+    private function withinWindow(CarbonImmutable $date, SeasonPeriod $period): bool
     {
+        $md = $date->month * 100 + $date->day;
         $start = $period->start_month * 100 + $period->start_day;
         $end = $period->end_month * 100 + $period->end_day;
+
+        if (! $period->repeatsYearly()) {
+            $day = $date->year * 10000 + $md;
+
+            return $day >= $period->start_year * 10000 + $start && $day <= $period->end_year * 10000 + $end;
+        }
 
         return $start <= $end
             ? ($md >= $start && $md <= $end)
