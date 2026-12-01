@@ -34,6 +34,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -300,8 +301,21 @@ class PublicBookingController extends Controller
             return null;
         }
 
-        $next = $this->seasons->nextOpening($location, $localDate);
         $du = $location->effectiveSettings()->du();
+
+        // Ab heute ist kein Tag mehr buchbar, etwa nach der letzten einmaligen
+        // Saison: „Wähl einen anderen Tag“ führte dann ins Leere.
+        if ($this->seasons->nextOpening($location, CarbonImmutable::now($location->timezone)->startOfDay()) === null) {
+            return [
+                'text' => $du
+                    ? 'Zurzeit nehmen wir online keine Reservierungen an. Schau gern später wieder vorbei.'
+                    : 'Zurzeit nehmen wir online keine Reservierungen an. Schauen Sie gern später wieder vorbei.',
+                'next_date' => null,
+                'jump_label' => null,
+            ];
+        }
+
+        $next = $this->seasons->nextOpening($location, $localDate);
 
         if ($next === null) {
             return [
@@ -892,6 +906,7 @@ class PublicBookingController extends Controller
                 'too_far_ahead' => __('Dieser Termin liegt noch zu weit in der Zukunft.'),
                 'blackout' => __('Zu diesem Zeitpunkt haben wir leider geschlossen. Bitte wählen Sie einen anderen Tag.'),
                 'covers_full' => __('Zu diesem Zeitpunkt sind leider alle Termine vergeben – bitte wählen Sie eine andere Uhrzeit.'),
+                'outside_season' => __('An diesem Tag nehmen wir online keine Termine an. Bitte wählen Sie einen anderen Tag.'),
                 default => __('Zu dieser Uhrzeit haben wir leider geschlossen. Bitte wählen Sie eine Zeit innerhalb der Öffnungszeiten.'),
             };
 
@@ -1148,6 +1163,22 @@ class PublicBookingController extends Controller
     {
         [, $location] = $this->resolve($tenantSlug, $locationSlug);
 
+        try {
+            return $this->storeWaitlistEntry($request, $location);
+        } catch (ValidationException $e) {
+            // Das Formular sendet per fetch und folgt keiner Weiterleitung:
+            // Ohne JSON-Antwort sähe der Gast nie, woran der Eintrag scheitert.
+            if (! $request->wantsJson()) {
+                throw $e;
+            }
+
+            return response()->json(['message' => Arr::first(Arr::flatten($e->errors())), 'errors' => $e->errors()], 422);
+        }
+    }
+
+    private function storeWaitlistEntry(Request $request, Location $location)
+    {
+
         if ($request->filled('website')) {
             abort(422);
         }
@@ -1167,6 +1198,12 @@ class PublicBookingController extends Controller
             'phone' => ['nullable', 'string', ContactFieldRules::phoneMax()],
             'privacy_accepted' => ['accepted'],
         ]);
+
+        // Das Formular bietet die Warteliste außerhalb der Saison nicht an;
+        // eine direkte Anfrage darf sie trotzdem nicht erreichen.
+        if (! $this->seasons->isBookable($location, CarbonImmutable::parse($validated['date'], $location->timezone))) {
+            throw ValidationException::withMessages(['date' => $this->lifecycle->availabilityMessage('outside_season')]);
+        }
 
         $this->waitlist->createEntry($location, [
             'guest_name' => $validated['name'],

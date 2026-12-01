@@ -82,4 +82,46 @@ class SeasonNoticeTest extends TestCase
 
         $this->assertNull($this->getJson($this->slotsUrl($setup, '2026-07-01'))->assertOk()->json('season_notice'));
     }
+
+    /**
+     * @param  array<string, mixed>  $setup
+     */
+    private function prepareOneTime(array $setup, string $guestAddress): void
+    {
+        $setup['location']->settings()->update([
+            'max_advance_days' => 365, 'min_lead_minutes' => 0, 'guest_address' => $guestAddress,
+        ]);
+        $setup['location']->seasonPeriods()->create([
+            'tenant_id' => $setup['tenant']->id,
+            'start_year' => 2026, 'start_month' => 11, 'start_day' => 23,
+            'end_year' => 2027, 'end_month' => 1, 'end_day' => 10,
+        ]);
+    }
+
+    public function test_after_the_last_one_time_season_the_notice_says_that_nothing_is_open(): void
+    {
+        foreach (['Sie' => 'Schauen Sie gern später wieder vorbei.', 'du' => 'Schau gern später wieder vorbei.'] as $address => $ending) {
+            $setup = $this->createTenantSetup();
+            $this->prepareOneTime($setup, $address);
+            $this->clearTenantContext();
+            $this->travelTo(CarbonImmutable::parse('2027-02-01 10:00', $setup['location']->timezone));
+
+            $resp = $this->getJson($this->slotsUrl($setup, '2027-02-03'))->assertOk();
+
+            $resp->assertJsonPath('season_notice.text', 'Zurzeit nehmen wir online keine Reservierungen an. '.$ending);
+            $resp->assertJsonPath('season_notice.next_date', null);
+        }
+    }
+
+    public function test_while_the_one_time_season_still_runs_a_later_day_asks_for_another_day(): void
+    {
+        $setup = $this->createTenantSetup();
+        $this->prepareOneTime($setup, 'Sie');
+        $this->clearTenantContext();
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 10:00', $setup['location']->timezone));
+
+        $text = (string) $this->getJson($this->slotsUrl($setup, '2027-01-13'))->assertOk()->json('season_notice.text');
+
+        $this->assertSame('An diesem Tag haben wir geschlossen. Wählen Sie gern einen anderen Tag.', $text);
+    }
 }

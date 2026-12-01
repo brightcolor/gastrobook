@@ -1383,6 +1383,7 @@ class ReservationLifecycleService
             'outside_opening_hours' => __('Zu dieser Uhrzeit hat der Betrieb nicht geöffnet. Wähle eine Zeit innerhalb der Öffnungszeiten.'),
             'covers_full' => __('Zu dieser Zeit sind alle Plätze vergeben. Wähle eine andere Zeit oder gib Plätze frei.'),
             'no_table' => __('Zu dieser Zeit ist kein passender Tisch frei. Wähle eine andere Zeit oder Personenzahl oder gib einen Tisch frei.'),
+            'outside_season' => __('Dieser Tag liegt außerhalb der buchbaren Saison. Wähle einen Tag innerhalb der Saison oder ergänze sie unter Einstellungen › Öffnungszeiten.'),
             default => __('Zu dieser Zeit ist kein Platz mehr frei. Wähle eine andere Zeit.'),
         };
     }
@@ -1455,6 +1456,7 @@ class ReservationLifecycleService
             'outside_opening_hours' => __('Zu dieser Uhrzeit haben wir leider geschlossen. Bitte wählen Sie eine Zeit innerhalb der Öffnungszeiten.'),
             'covers_full' => __('Zu diesem Zeitpunkt sind leider alle Plätze vergeben – wie wäre es mit einem anderen Termin?'),
             'no_table' => __('Zu diesem Zeitpunkt ist kein passender Tisch mehr frei – bitte probieren Sie eine andere Zeit oder Personenzahl.'),
+            'outside_season' => __('Für diesen Tag nehmen wir online keine Reservierungen an. Bitte wählen Sie einen anderen Tag.'),
             default => __('Dieser Zeitpunkt ist leider nicht mehr verfügbar – bitte wählen Sie einen anderen Termin.'),
         };
     }
