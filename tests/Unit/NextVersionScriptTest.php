@@ -90,12 +90,17 @@ final class NextVersionScriptTest extends TestCase
         $workflow = (string) file_get_contents(__DIR__.'/../../.github/workflows/release.yml');
         $version = (string) file_get_contents(__DIR__.'/../../config/version.php');
 
-        // Das Muster im Workflow muss den Eintrag in config/version.php treffen.
-        $this->assertStringContainsString("sed -i -E \"s/'number' => '[^']*'/'number' => '\$NEW'/\" config/version.php", $workflow);
+        $release = (string) file_get_contents(__DIR__.'/../../bin/release-version');
+
+        // Das Muster im Skript muss den Eintrag in config/version.php treffen.
+        $this->assertStringContainsString("sed -i -E \"s/'number' => '[^']*'/'number' => '\$new'/\" config/version.php", $release);
         $this->assertMatchesRegularExpression("/'number' => '\\d+\\.\\d+\\.\\d+'/", $version);
-        $this->assertStringContainsString('bin/next-version', $workflow);
+        $this->assertStringContainsString('next-version', $release);
         // Zeilen, die den Platzhalter beschreiben, bleiben stehen (README, Abschnitt „Version und Tag beim Merge“).
-        $this->assertStringContainsString('sed -i "/Platzhalter/!s/@@VERSION@@/$NEW/g" CHANGELOG.md README.md', $workflow);
+        $this->assertStringContainsString('sed -i "/Platzhalter/!s/@@VERSION@@/$new/g" CHANGELOG.md README.md', $release);
+        $this->assertStringContainsString('git push --atomic', $release, 'Commit und Tag kommen gemeinsam an oder gar nicht.');
+        $this->assertStringContainsString('bash bin/release-version', $workflow);
         $this->assertStringContainsString('gh workflow run ci.yml', $workflow, 'Ohne diesen Aufruf baut niemand das Abbild für das Tag.');
+        $this->assertStringContainsString("if: steps.version.outputs.dispatch == 'true'", $workflow);
     }
 }
