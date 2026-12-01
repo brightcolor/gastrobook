@@ -1,5 +1,15 @@
 # Changelog
 
+## [@@VERSION@@] – 2026-12-01
+
+### Versionsvergabe verträgt abgelehnte Pushes
+
+- Der Lauf „Version vergeben“ pusht Versions-Commit und Tag jetzt gemeinsam:
+  Auf GitHub kommen beide an oder keines. Am 01.12.2026 fehlte nach einem
+  abgelehnten Push das Tag, und die neue Version wurde nicht ausgerollt.
+- Ein neu gestarteter Lauf holt nur nach, was fehlt. Fehlt beim nächsten Merge
+  noch ein Tag, wird es zuerst nachgeholt.
+
 ## [1.145.0] – 2026-12-01
 
 ### Saison einmalig mit Jahreszahl
