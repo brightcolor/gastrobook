@@ -200,6 +200,9 @@ class AuditLog extends Model
         // Öffnungszeiten und Saison (OpeningHoursController); 'count' heißt bei den Öffnungszeiten „Zeitfenster in der Woche“ (ACTION_FIELD_LABELS)
         'count' => 'Anzahl',
         'label' => 'Bezeichnung',
+        'repeats_yearly' => 'Jedes Jahr wiederholen',
+        'start_year' => 'Beginn (Jahr)',
+        'end_year' => 'Ende (Jahr)',
         'start_month' => 'Beginn (Monat)',
         'start_day' => 'Beginn (Tag)',
         'end_month' => 'Ende (Monat)',

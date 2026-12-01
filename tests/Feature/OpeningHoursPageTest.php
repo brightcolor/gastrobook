@@ -605,14 +605,15 @@ class OpeningHoursPageTest extends TestCase
         [$config, $warnings] = $this->swayyConfig([
             'SWAYY_OPENING_HOURS_WINDOWS_PER_DAY_MAX' => '99', 'SWAYY_OPENING_HOURS_NAME_MAX' => '4000',
             'SWAYY_OPENING_HOURS_SEASON_LABEL_MAX' => '900', 'SWAYY_OPENING_HOURS_PREVIEW_GROUPS_MAX' => '500',
-            'SWAYY_UI_PREVIEW_DELAY_MS' => '90000',
+            'SWAYY_UI_PREVIEW_DELAY_MS' => '90000', 'SWAYY_OPENING_HOURS_SEASON_YEARS_AHEAD' => '99',
         ]);
+        $this->assertSame(20, $config['opening_hours']['season_years_ahead']);
         $this->assertSame(12, $config['opening_hours']['windows_per_day_max']);
         $this->assertSame(120, $config['opening_hours']['name_max']);
         $this->assertSame(60, $config['opening_hours']['season_label_max']);
         $this->assertSame(30, $config['opening_hours']['preview_groups_max']);
         $this->assertSame(3000, $config['ui']['preview_delay_ms']);
-        foreach (['WINDOWS_PER_DAY_MAX', 'NAME_MAX', 'SEASON_LABEL_MAX', 'PREVIEW_GROUPS_MAX'] as $name) {
+        foreach (['WINDOWS_PER_DAY_MAX', 'NAME_MAX', 'SEASON_LABEL_MAX', 'SEASON_YEARS_AHEAD', 'PREVIEW_GROUPS_MAX'] as $name) {
             $this->assertStringContainsString('SWAYY_OPENING_HOURS_'.$name, $warnings);
         }
         $this->assertStringContainsString('SWAYY_UI_PREVIEW_DELAY_MS', $warnings);
@@ -622,8 +623,9 @@ class OpeningHoursPageTest extends TestCase
         [$config] = $this->swayyConfig([
             'SWAYY_OPENING_HOURS_WINDOWS_PER_DAY_MAX' => '0', 'SWAYY_OPENING_HOURS_NAME_MAX' => '1',
             'SWAYY_OPENING_HOURS_SEASON_LABEL_MAX' => '1', 'SWAYY_OPENING_HOURS_PREVIEW_GROUPS_MAX' => '0',
-            'SWAYY_UI_PREVIEW_DELAY_MS' => '1',
+            'SWAYY_UI_PREVIEW_DELAY_MS' => '1', 'SWAYY_OPENING_HOURS_SEASON_YEARS_AHEAD' => '0',
         ]);
+        $this->assertSame(1, $config['opening_hours']['season_years_ahead']);
         $this->assertSame(1, $config['opening_hours']['windows_per_day_max']);
         $this->assertSame(10, $config['opening_hours']['name_max']);
         $this->assertSame(10, $config['opening_hours']['season_label_max']);
@@ -631,12 +633,12 @@ class OpeningHoursPageTest extends TestCase
         $this->assertSame(100, $config['ui']['preview_delay_ms']);
 
         [$config] = $this->swayyConfig([]);
-        $this->assertSame(['windows_per_day_max' => 6, 'name_max' => 60, 'season_label_max' => 60, 'preview_groups_max' => 8, 'time_step_minutes' => 5], $config['opening_hours']);
+        $this->assertSame(['windows_per_day_max' => 6, 'name_max' => 60, 'season_label_max' => 60, 'season_years_ahead' => 5, 'preview_groups_max' => 8, 'time_step_minutes' => 5], $config['opening_hours']);
         $this->assertSame(400, $config['ui']['preview_delay_ms']);
 
         $this->assertDocumentedInEnvExample([
             'SWAYY_OPENING_HOURS_WINDOWS_PER_DAY_MAX', 'SWAYY_OPENING_HOURS_NAME_MAX', 'SWAYY_OPENING_HOURS_SEASON_LABEL_MAX',
-            'SWAYY_OPENING_HOURS_PREVIEW_GROUPS_MAX', 'SWAYY_UI_PREVIEW_DELAY_MS',
+            'SWAYY_OPENING_HOURS_SEASON_YEARS_AHEAD', 'SWAYY_OPENING_HOURS_PREVIEW_GROUPS_MAX', 'SWAYY_UI_PREVIEW_DELAY_MS',
         ]);
     }
 
@@ -799,7 +801,7 @@ class OpeningHoursPageTest extends TestCase
         $season = AuditLog::where('action', 'season.created')->sole();
         $this->assertSame('Saison angelegt', $season->actionLabel());
         $labels = collect($season->fieldChanges())->pluck('label', 'field')->all();
-        $this->assertSame(['label' => 'Bezeichnung', 'start_month' => 'Beginn (Monat)', 'start_day' => 'Beginn (Tag)', 'end_month' => 'Ende (Monat)', 'end_day' => 'Ende (Tag)'], $labels);
+        $this->assertSame(['repeats_yearly' => 'Jedes Jahr wiederholen', 'label' => 'Bezeichnung', 'start_month' => 'Beginn (Monat)', 'start_day' => 'Beginn (Tag)', 'end_month' => 'Ende (Monat)', 'end_day' => 'Ende (Tag)'], $labels);
     }
 
     public function test_the_search_terms_lead_to_sections_of_the_page(): void
