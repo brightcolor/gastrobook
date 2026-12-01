@@ -14,6 +14,7 @@ use App\Support\OpeningHoursRules;
 use App\Support\ScheduleExceptionRules;
 use App\Support\TenantContext;
 use App\Support\Weekdays;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Validator;
@@ -59,9 +60,13 @@ class OpeningHoursController extends Controller
             $days[] = ['weekday' => $weekday, 'name' => $name, 'windows' => $byDay[$weekday] ?? []];
         }
 
+        $today = CarbonImmutable::now($location->timezone);
+
         return view('admin.settings.opening-hours', [
             'days' => $days,
             'seasons' => $location->seasonPeriods()->get(),
+            'today' => $today,
+            'seasonYears' => OpeningHoursRules::seasonYears($today->year),
             'months' => SeasonPeriod::months(),
             'limits' => (array) config('swayy.opening_hours'),
             'previewDelay' => (int) config('swayy.ui.preview_delay_ms'),
@@ -129,15 +134,34 @@ class OpeningHoursController extends Controller
         $location = $this->context->location();
         abort_if($location === null, 404);
 
-        $validated = $request->validate(OpeningHoursRules::seasonRules(), OpeningHoursRules::seasonMessages());
+        $today = CarbonImmutable::now($location->timezone);
+        // Ohne das Feld gilt „jedes Jahr“, so wie vor den einmaligen Saisons.
+        $repeats = $request->boolean('repeats_yearly', true);
+        $validated = $request->validate(
+            OpeningHoursRules::seasonRules($repeats, $today->year),
+            OpeningHoursRules::seasonMessages($today->year),
+        );
 
-        // Den Tag gegen den Monat prüfen; 2024 ist ein Schaltjahr, damit der
-        // 29. Februar erlaubt bleibt.
-        if (! checkdate((int) $validated['start_month'], (int) $validated['start_day'], 2024)) {
-            return $this->failed($request, 'start_day', __('Diesen Tag gibt es in dem Monat nicht. Bitte einen gültigen Tag wählen.'));
+        // Den Tag gegen Monat und Jahr prüfen. Ohne Jahr zählt 2024, ein
+        // Schaltjahr, damit der 29. Februar erlaubt bleibt.
+        foreach (['start', 'end'] as $side) {
+            $year = $repeats ? 2024 : (int) $validated["{$side}_year"];
+            if (! checkdate((int) $validated["{$side}_month"], (int) $validated["{$side}_day"], $year)) {
+                return $this->failed($request, "{$side}_day", __('Diesen Tag gibt es in dem Monat nicht. Bitte einen gültigen Tag wählen.'));
+            }
         }
-        if (! checkdate((int) $validated['end_month'], (int) $validated['end_day'], 2024)) {
-            return $this->failed($request, 'end_day', __('Diesen Tag gibt es in dem Monat nicht. Bitte einen gültigen Tag wählen.'));
+
+        if (! $repeats) {
+            [$from, $until] = array_map(
+                fn (string $side) => sprintf('%04d-%02d-%02d', $validated["{$side}_year"], $validated["{$side}_month"], $validated["{$side}_day"]),
+                ['start', 'end'],
+            );
+            if ($until < $from) {
+                return $this->failed($request, 'end_year', __('Das Ende liegt vor dem Beginn. Bitte ein späteres Ende wählen. Geht die Saison über den Jahreswechsel, gehört beim Ende das Folgejahr dazu.'));
+            }
+            if ($until < $today->toDateString()) {
+                return $this->failed($request, 'end_year', __('Diese Saison liegt in der Vergangenheit. Bitte ein Ende ab heute wählen.'));
+            }
         }
 
         $season = $location->seasonPeriods()->create([
@@ -147,9 +171,11 @@ class OpeningHoursController extends Controller
             'start_day' => (int) $validated['start_day'],
             'end_month' => (int) $validated['end_month'],
             'end_day' => (int) $validated['end_day'],
+            'start_year' => $repeats ? null : (int) $validated['start_year'],
+            'end_year' => $repeats ? null : (int) $validated['end_year'],
         ]);
 
-        $this->audit->log('season.created', $season, null, $validated);
+        $this->audit->log('season.created', $season, null, ['repeats_yearly' => $repeats] + $validated);
 
         return $this->saved($request, __('Saison gespeichert.'), true);
     }

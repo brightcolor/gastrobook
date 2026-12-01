@@ -99,7 +99,7 @@
 
 <x-settings.section id="saison" title="Buchbare Saison">
     <x-slot:description>
-        <p>Lege fest, wann {{ $guests }} online buchen können – gilt jedes Jahr. Ohne Eintrag ist das ganze Jahr buchbar.</p>
+        <p>Lege fest, wann {{ $guests }} online buchen können: jedes Jahr wieder oder einmalig mit Jahreszahl. Ohne Eintrag ist das ganze Jahr buchbar.</p>
         <p>Außerhalb der Saison nimmt die Buchungsseite keine {{ $salon ? 'Termine' : 'Reservierungen' }} an und zeigt, ab wann es wieder losgeht.</p>
     </x-slot:description>
     @if($seasons->isEmpty())
@@ -123,6 +123,15 @@
                         @if($season->label)
                             <p class="text-[0.8125rem] text-stone-600">{{ $season->rangeLabel() }}</p>
                         @endif
+                        <p class="text-[0.8125rem] text-stone-600">
+                            @if($season->repeatsYearly())
+                                Jedes Jahr
+                            @elseif($season->isExpired($today))
+                                Einmalig · Abgelaufen
+                            @else
+                                Einmalig
+                            @endif
+                        </p>
                     </div>
                     @if($canSeasons)
                         <x-inline-confirm :id="'saison-loeschen-'.$season->id" :action="route('admin.settings.seasons.delete', $season)" method="DELETE"
@@ -165,11 +174,13 @@
     </x-drawer>
 
     @if($canSeasons)
-        <x-drawer id="saison-neu" title="Neue Saison" description="Der Zeitraum gilt jedes Jahr.">
+        <x-drawer id="saison-neu" title="Neue Saison" description="Der Zeitraum gilt jedes Jahr oder einmalig mit Jahreszahl.">
             <form id="form-saison-neu" method="POST" action="{{ route('admin.settings.seasons.store') }}" data-ajax data-reset-after-save data-reload-after-save class="space-y-5">
                 @csrf
                 <x-field name="label" id="saison-neu-label" label="Bezeichnung" placeholder="z. B. Sommersaison" autocomplete="off"
                          :maxlength="$limits['season_label_max']" help="Freiwillig. Die Liste zeigt sonst den Zeitraum." />
+                <x-checkbox name="repeats_yearly" id="saison-neu-repeats" label="Jedes Jahr wiederholen" :checked="true"
+                            help="Ohne Haken gilt die Saison einmal, in den eingetragenen Jahren. Danach bleibt sie in der Liste, und außerhalb aller Saisons ist nichts buchbar." />
                 <fieldset class="space-y-3">
                     <legend class="text-sm font-semibold text-stone-800">Beginn</legend>
                     <div class="flex flex-wrap items-start gap-3">
@@ -181,6 +192,9 @@
                                 @endforeach
                             </select>
                         </x-field>
+                        <div data-show-if="repeats_yearly:0" @if(old('repeats_yearly', '1') !== '0') hidden @endif>
+                            <x-field name="start_year" id="saison-neu-start-year" label="Jahr" type="number" :min="$seasonYears[0]" :max="$seasonYears[1]" inputmode="numeric" :value="$today->year" class="w-28" />
+                        </div>
                     </div>
                 </fieldset>
                 <fieldset class="space-y-3">
@@ -194,6 +208,9 @@
                                 @endforeach
                             </select>
                         </x-field>
+                        <div data-show-if="repeats_yearly:0" @if(old('repeats_yearly', '1') !== '0') hidden @endif>
+                            <x-field name="end_year" id="saison-neu-end-year" label="Jahr" type="number" :min="$seasonYears[0]" :max="$seasonYears[1]" inputmode="numeric" :value="$today->year" class="w-28" />
+                        </div>
                     </div>
                 </fieldset>
             </form>

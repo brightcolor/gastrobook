@@ -573,6 +573,8 @@ return [
     | varchar(255)).
     | season_label_max: Länge der Bezeichnung einer Saison in Zeichen (10–60;
     | die Spalte season_periods.label ist varchar(60)).
+    | season_years_ahead: so viele Jahre im Voraus darf eine einmalige Saison
+    | liegen (1–20).
     | preview_groups_max: so viele Zeilen mit abweichender Dauer zeigt die
     | Vorschau „So sehen Gäste es“ höchstens (1–30): Tischzeiten je
     | Gruppengröße im Restaurant, Leistungen im Salon.
@@ -586,6 +588,7 @@ return [
         'windows_per_day_max' => EnvSetting::integer('SWAYY_OPENING_HOURS_WINDOWS_PER_DAY_MAX', default: 6, min: 1, max: 12),
         'name_max' => EnvSetting::integer('SWAYY_OPENING_HOURS_NAME_MAX', default: 60, min: 10, max: 120),
         'season_label_max' => EnvSetting::integer('SWAYY_OPENING_HOURS_SEASON_LABEL_MAX', default: 60, min: 10, max: 60),
+        'season_years_ahead' => EnvSetting::integer('SWAYY_OPENING_HOURS_SEASON_YEARS_AHEAD', default: 5, min: 1, max: 20),
         'preview_groups_max' => EnvSetting::integer('SWAYY_OPENING_HOURS_PREVIEW_GROUPS_MAX', default: 8, min: 1, max: 30),
         'time_step_minutes' => EnvSetting::integer('SWAYY_OPENING_HOURS_TIME_STEP_MINUTES', default: 5, min: 1, max: 60),
     ],

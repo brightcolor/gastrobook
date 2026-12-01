@@ -176,13 +176,30 @@ final class OpeningHoursRules
     }
 
     /**
-     * Regeln für die Saison (Zeitraum, der jedes Jahr gilt).
+     * Die Jahre, die eine einmalige Saison tragen darf: vom Vorjahr (eine
+     * laufende Saison über den Jahreswechsel) bis
+     * opening_hours.season_years_ahead Jahre im Voraus.
+     *
+     * @return array{0: int, 1: int}
+     */
+    public static function seasonYears(int $currentYear): array
+    {
+        return [$currentYear - 1, $currentYear + (int) config('swayy.opening_hours.season_years_ahead')];
+    }
+
+    /**
+     * Regeln für die Saison. Bei einer jährlichen Saison zählen die
+     * Jahresfelder nicht: Das Formular sendet sie auch verborgen mit.
      *
      * @return array<string, list<string>>
      */
-    public static function seasonRules(): array
+    public static function seasonRules(bool $repeats, int $currentYear): array
     {
-        return [
+        [$first, $last] = self::seasonYears($currentYear);
+        $year = ['required', 'integer', "between:{$first},{$last}"];
+
+        return ($repeats ? [] : ['start_year' => $year, 'end_year' => $year]) + [
+            'repeats_yearly' => ['nullable', 'boolean'],
             'label' => ['nullable', 'string', 'max:'.(int) config('swayy.opening_hours.season_label_max')],
             'start_month' => ['required', 'integer', 'between:1,12'],
             'start_day' => ['required', 'integer', 'between:1,31'],
@@ -194,15 +211,20 @@ final class OpeningHoursRules
     /**
      * @return array<string, string>
      */
-    public static function seasonMessages(): array
+    public static function seasonMessages(int $currentYear): array
     {
+        [$first, $last] = self::seasonYears($currentYear);
+        $year = __('Bitte das Jahr als Zahl von :first bis :last eintragen.', ['first' => $first, 'last' => $last]);
         $month = __('Bitte einen Monat aus der Liste wählen.');
         $day = __('Bitte den Tag als Zahl von 1 bis 31 eintragen.');
         $messages = [
             'label.string' => __('Bitte die Bezeichnung als Text eintragen.'),
             'label.max' => __('Die Bezeichnung darf höchstens :max Zeichen haben. Bitte kürzer fassen.'),
+            'repeats_yearly.boolean' => __('Die Angabe „Jedes Jahr wiederholen“ ist unbekannt. Bitte die Seite neu laden.'),
         ];
         foreach (['required', 'integer', 'between'] as $rule) {
+            $messages["start_year.{$rule}"] = $year;
+            $messages["end_year.{$rule}"] = $year;
             $messages["start_month.{$rule}"] = $month;
             $messages["end_month.{$rule}"] = $month;
             $messages["start_day.{$rule}"] = $day;
