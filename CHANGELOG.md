@@ -1,6 +1,6 @@
 # Changelog
 
-## [@@VERSION@@] – 2026-12-01
+## [1.145.1] – 2026-12-01
 
 ### Versionsvergabe verträgt abgelehnte Pushes
 
