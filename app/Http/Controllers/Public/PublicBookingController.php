@@ -295,7 +295,7 @@ class PublicBookingController extends Controller
      *
      * @return array{text: string, next_date: ?string, jump_label: ?string}|null
      */
-    private function seasonNotice(Location $location, CarbonImmutable $localDate): ?array
+    private function seasonNotice(Location $location, CarbonImmutable $localDate, bool $salon = false): ?array
     {
         if ($this->seasons->isBookable($location, $localDate)) {
             return null;
@@ -306,10 +306,11 @@ class PublicBookingController extends Controller
         // Ab heute ist kein Tag mehr buchbar, etwa nach der letzten einmaligen
         // Saison: „Wähl einen anderen Tag“ führte dann ins Leere.
         if ($this->seasons->nextOpening($location, CarbonImmutable::now($location->timezone)->startOfDay()) === null) {
+            $what = $salon ? 'Termine' : 'Reservierungen';
+
             return [
-                'text' => $du
-                    ? 'Zurzeit nehmen wir online keine Reservierungen an. Schau gern später wieder vorbei.'
-                    : 'Zurzeit nehmen wir online keine Reservierungen an. Schauen Sie gern später wieder vorbei.',
+                'text' => 'Zurzeit nehmen wir online keine '.$what.' an. '
+                    .($du ? 'Schau gern später wieder vorbei.' : 'Schauen Sie gern später wieder vorbei.'),
                 'next_date' => null,
                 'jump_label' => null,
             ];
@@ -326,11 +327,16 @@ class PublicBookingController extends Controller
         }
 
         $tag = $next->locale('de')->translatedFormat('j. F');
+        $greeting = $du ? 'Schön, dass du da bist!' : 'Schön, dass Sie da sind!';
+        $ahead = match (true) {
+            $salon && $du => 'Deinen Termin kannst du schon jetzt buchen – wähl',
+            $salon => 'Ihren Termin können Sie schon jetzt buchen – wählen Sie',
+            $du => 'Reservieren kannst du schon jetzt – wähl',
+            default => 'Reservieren können Sie schon jetzt – wählen Sie',
+        };
 
         return [
-            'text' => $du
-                ? 'Schön, dass du da bist! An diesem Tag haben wir geschlossen. Reservieren kannst du schon jetzt – wähl einfach einen Tag ab dem '.$tag.'.'
-                : 'Schön, dass Sie da sind! An diesem Tag haben wir geschlossen. Reservieren können Sie schon jetzt – wählen Sie einfach einen Tag ab dem '.$tag.'.',
+            'text' => $greeting.' An diesem Tag haben wir geschlossen. '.$ahead.' einfach einen Tag ab dem '.$tag.'.',
             'next_date' => $next->toDateString(),
             'jump_label' => 'Zum '.$tag,
         ];
@@ -440,9 +446,14 @@ class PublicBookingController extends Controller
             'staff_slots' => $staffInfo,
         ];
 
-        $dayNotice = $available === [] ? $this->dayClosedNotice($location, $localDate) : null;
-        if ($dayNotice !== null) {
-            $response['day_notice'] = $dayNotice;
+        if ($available === []) {
+            // Wie im Restaurantpfad: erst die Saison, dann der Annahmeschluss.
+            $seasonNotice = $this->seasonNotice($location, $localDate, salon: true);
+            if ($seasonNotice !== null) {
+                $response['season_notice'] = $seasonNotice;
+            } elseif (($dayNotice = $this->dayClosedNotice($location, $localDate)) !== null) {
+                $response['day_notice'] = $dayNotice;
+            }
         }
 
         return response()->json($response);

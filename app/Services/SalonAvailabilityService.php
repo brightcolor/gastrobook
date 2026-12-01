@@ -17,6 +17,7 @@ class SalonAvailabilityService
     public function __construct(
         private readonly TimeSlotService $timeSlots,
         private readonly OnlineBookingWindow $bookingWindow,
+        private readonly SeasonService $seasons,
     ) {}
 
     // ---------------------------------------------------------------------
@@ -194,6 +195,10 @@ class SalonAvailabilityService
 
             // Vorlauf, Annahmeschluss und Vorausbuchung wie bei Restaurants.
             if ($this->bookingWindow->blockReason($location, $startLocal, $nowLocal) !== null) {
+                $available = false;
+            }
+            // Die buchbare Saison, je Uhrzeit mit ihrem eigenen Kalendertag wie beim Buchen.
+            if ($available && ! $this->seasons->isBookable($location, $startLocal)) {
                 $available = false;
             }
             if ($available && $windows !== null && ! $this->fitsAnyWindow($startLocal, $endLocal, $windows)) {

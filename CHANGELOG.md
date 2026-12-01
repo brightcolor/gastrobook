@@ -1,5 +1,16 @@
 # Changelog
 
+## [@@VERSION@@] – 2026-12-01
+
+### Buchbare Saison auch im Salon
+
+- Behoben: Die Buchungsseite eines Salons bot außerhalb der buchbaren Saison
+  Uhrzeiten an; erst das Absenden wurde abgelehnt. Jetzt zeigt sie dort keine
+  Uhrzeiten und erklärt wie beim Restaurant, ab wann es weitergeht. Das gilt
+  auch beim Ändern eines Termins.
+- Behoben: Der Kalender im Salon endet jetzt wie beim Restaurant am letzten
+  buchbaren Saisontag.
+
 ## [1.145.1] – 2026-12-01
 
 ### Versionsvergabe verträgt abgelehnte Pushes

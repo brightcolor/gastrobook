@@ -141,9 +141,9 @@ details > summary::-webkit-details-marker { display: none; }
                         <div>
                             <label for="salonDate" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-400">Datum</label>
                             <input type="date" name="date" id="salonDate"
-                                   min="{{ now($location->timezone)->toDateString() }}"
-                                   max="{{ now($location->timezone)->addDays($settings->max_advance_days)->toDateString() }}"
-                                   value="{{ old('date', now($location->timezone)->toDateString()) }}"
+                                   min="{{ $dateMin }}"
+                                   max="{{ $dateMax }}"
+                                   value="{{ old('date', $dateMin) }}"
                                    class="public-input w-full rounded-xl border-2 border-stone-200 px-4 py-3 text-base">
                         </div>
                         <div>
@@ -408,19 +408,21 @@ details > summary::-webkit-details-marker { display: none; }
                     const data = await res.json();
                     salonSlotDates = data.slot_dates || {};
                     if (!data.slots || !data.slots.length) {
-                        // Annahmeschluss für heute erreicht: Hinweis mit Telefon und Sprung zum nächsten Tag.
-                        if (data.day_notice) {
+                        // Saison geschlossen oder Annahmeschluss für heute erreicht: ein Hinweis mit Sprung
+                        // zum nächsten buchbaren Tag.
+                        const notice = data.season_notice || data.day_notice;
+                        if (notice) {
                             slotContainer.innerHTML = '';
                             const note = document.createElement('p');
                             note.className = 'col-span-full rounded-2xl border-2 border-brand/20 bg-brand/5 px-4 py-4 text-center text-sm font-medium text-stone-700 whitespace-pre-line';
-                            note.textContent = data.day_notice.text;
+                            note.textContent = notice.text;
                             slotContainer.appendChild(note);
-                            const next = data.day_notice.next_date;
-                            if (next && data.day_notice.jump_label && (!dateInput.max || next <= dateInput.max)) {
+                            const next = notice.next_date;
+                            if (next && notice.jump_label && (!dateInput.max || next <= dateInput.max)) {
                                 const jump = document.createElement('button');
                                 jump.type = 'button';
                                 jump.className = 'btn-brand col-span-full mt-1 rounded-xl px-4 py-3 text-sm font-bold text-white transition-all active:scale-[0.99]';
-                                jump.textContent = data.day_notice.jump_label;
+                                jump.textContent = notice.jump_label;
                                 jump.addEventListener('click', () => {
                                     dateInput.value = next;
                                     dateInput.dispatchEvent(new Event('change'));

@@ -17,6 +17,7 @@ use App\Models\StaffWorkingHour;
 use App\Services\OnlineBookingWindow;
 use App\Services\ReservationLifecycleService;
 use App\Services\SalonAvailabilityService;
+use App\Services\SeasonService;
 use App\Services\TimeSlotService;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -1251,7 +1252,7 @@ class StaffPageTest extends TestCase
         {
             public function __construct(TimeSlotService $slots, private readonly Closure $hook)
             {
-                parent::__construct($slots, app(OnlineBookingWindow::class));
+                parent::__construct($slots, app(OnlineBookingWindow::class), app(SeasonService::class));
             }
 
             public function isStaffAvailableForServices(StaffMember $staff, Collection $services, CarbonImmutable $startUtc, Location $location): bool
