@@ -1,6 +1,6 @@
 # Changelog
 
-## [@@VERSION@@] – 2026-12-01
+## [1.145.2] – 2026-12-01
 
 ### Buchbare Saison auch im Salon
 
