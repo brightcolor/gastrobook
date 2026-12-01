@@ -58,7 +58,9 @@ class PublicWaitlistTest extends TestCase
             'name' => 'Ohne Zustimmung',
             'email' => 'nope@example.test',
             // privacy_accepted missing
-        ])->assertStatus(302)->assertSessionHasErrors('privacy_accepted');
+        ])->assertStatus(422)
+            ->assertJsonPath('message', 'Bitte stimmen Sie den Datenschutzhinweisen zu, um fortzufahren.')
+            ->assertJsonValidationErrors('privacy_accepted');
 
         $this->assertDatabaseCount('waitlist_entries', 0);
     }

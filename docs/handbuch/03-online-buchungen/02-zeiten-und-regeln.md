@@ -45,11 +45,24 @@ Uhrzeit.
 
 ### Buchbare Saison
 
-Der Abschnitt „Buchbare Saison“ gilt jedes Jahr, zum Beispiel für eine
-Terrasse, die von April bis Oktober öffnet. Mit **Saison hinzufügen** trägst du
-Beginn und Ende (Tag und Monat) ein, optional mit Bezeichnung. Ohne Eintrag ist
-das ganze Jahr buchbar. Außerhalb der Saison nimmt die Buchungsseite keine
-Buchungen an und zeigt, ab wann es wieder losgeht.
+Im Abschnitt „Buchbare Saison“ legst du fest, an welchen Tagen online gebucht
+werden kann. Mit **Saison hinzufügen** trägst du Beginn und Ende ein, optional
+mit Bezeichnung.
+
+- **Jedes Jahr wiederholen** (Haken gesetzt): Die Saison gilt jedes Jahr, zum
+  Beispiel für eine Terrasse, die von April bis Oktober öffnet. Du trägst Tag
+  und Monat ein.
+- **Einmalig** (Haken entfernt): Die Saison gilt nur in den eingetragenen
+  Jahren, zum Beispiel vom 23.11.2026 bis zum 10.01.2027. Danach bleibt sie in
+  der Liste und ist als abgelaufen gekennzeichnet. Für das nächste Mal legst du
+  eine neue Saison an.
+
+Ohne Eintrag ist das ganze Jahr buchbar. Sobald es Einträge gibt, nimmt die
+Buchungsseite außerhalb davon keine Buchungen an und zeigt, ab wann es wieder
+losgeht. Ist kein künftiger Tag mehr buchbar, sagt sie, dass zurzeit online
+keine Reservierungen angenommen werden. Löschst du die letzte Saison, ist wieder
+das ganze Jahr buchbar. Willst du von einer jährlichen auf eine einmalige Saison
+wechseln, lege deshalb zuerst die neue an und lösche danach die alte.
 
 ## 2. Ausnahmen (ein Tag oder Zeitraum ist anders)
 

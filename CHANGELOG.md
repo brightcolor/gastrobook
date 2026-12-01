@@ -1,5 +1,26 @@
 # Changelog
 
+## [@@VERSION@@] – 2026-12-01
+
+### Saison einmalig mit Jahreszahl
+
+- Neu unter **Einstellungen › Platz & Zeiten › Öffnungszeiten › Buchbare
+  Saison**: Ohne den Haken „Jedes Jahr wiederholen“ gilt eine Saison einmal,
+  etwa vom 23.11.2026 bis zum 10.01.2027. Bestehende Saisons bleiben jährlich.
+- Eine abgelaufene einmalige Saison bleibt in der Liste und ist als abgelaufen
+  gekennzeichnet. Außerhalb aller Saisons ist nichts buchbar.
+- Ist ab heute kein Tag mehr buchbar, sagt die Buchungsseite, dass zurzeit
+  online keine Reservierungen angenommen werden.
+- Behoben: Die öffentliche Warteliste nahm per direkter Anfrage Tage außerhalb
+  der Saison an.
+- Behoben: Lehnte die Warteliste auf der Buchungsseite eine Eingabe ab, stand
+  dort nur „Eintragen fehlgeschlagen“. Jetzt erscheint der Grund.
+- Behoben: Die Ablehnung außerhalb der Saison nennt jetzt den Tag als Ursache;
+  das Team erfährt, wo sich die Saison ergänzen lässt.
+- Neue Einstellung `SWAYY_OPENING_HOURS_SEASON_YEARS_AHEAD` (Vorgabe 5): so
+  viele Jahre im Voraus darf eine einmalige Saison liegen. Die Migration legt
+  zwei Spalten an.
+
 ## [1.144.0] – 2026-11-27
 
 ### Wärmerer Hinweis nach dem Annahmeschluss
