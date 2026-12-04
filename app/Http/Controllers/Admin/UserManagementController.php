@@ -67,7 +67,9 @@ class UserManagementController extends Controller
         }
 
         $validated = $request->validate([
-            'email' => ['required', 'email:rfc', ContactFieldRules::emailMax()],
+            // max before email:rfc: since Laravel 13.44 an oversized address fails
+            // the format check too, and the limit message must come first.
+            'email' => ['required', 'bail', ContactFieldRules::emailMax(), 'email:rfc'],
             'role' => ['required', new AssignableRole($request->user(), $tenant)],
             'all_locations' => ['nullable', 'boolean'],
             'location_ids' => ['nullable', 'array'],
