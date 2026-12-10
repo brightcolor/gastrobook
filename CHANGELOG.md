@@ -1,6 +1,6 @@
 # Changelog
 
-## [@@VERSION@@] – 2026-12-10
+## [1.146.0] – 2026-12-10
 
 ### Belegte Tische rot, freie grün
 
