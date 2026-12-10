@@ -69,7 +69,7 @@ class MailPreview extends Command
             'party_size' => '2', 'location_name' => 'Trattoria Luna', 'reservation_code' => 'R-CIHHL2',
             'cancel_link' => url('/reservation/R-CIHHL2/manage/beispiel'), 'payment_link' => url('/pay/R-CIHHL2/beispiel'),
             'payment_amount' => '20,00 EUR', 'payment_deadline' => '20.11.2026 18:00', 'waitlist_link' => url('/warteliste/1/beispiel'),
-            'feedback_link' => url('/feedback/beispiel'), 'custom_message' => '', 'table_name' => 'Tisch 7',
+            'feedback_link' => url('/feedback/beispiel'), 'custom_message' => '', 'table_name' => '7',
         ];
         $replace = [];
         foreach ($vars as $key => $value) {

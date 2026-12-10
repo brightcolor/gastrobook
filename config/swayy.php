@@ -999,6 +999,10 @@ return [
     | Name eines Tags in Zeichen (10–255; die Spalte fasst 255).
     | preview_delay_ms: Wartezeit nach der letzten Eingabe, bevor die Vorschau
     | der Öffnungszeiten neu rechnet, in Millisekunden (100–3000).
+    | table_*_color: Farben der Tische in den Tischplänen (#rrggbb). free
+    | und occupied gelten überall, unsuitable (Gruppe passt nicht) und
+    | unavailable (online nicht buchbar) auf der Buchungsseite, no_show im
+    | Tischplan unter Service.
     |
     */
     'ui' => [
@@ -1008,6 +1012,11 @@ return [
         'default_brand_color' => EnvSetting::hexColor('SWAYY_UI_DEFAULT_BRAND_COLOR', default: '#0f766e'),
         'default_staff_color' => EnvSetting::hexColor('SWAYY_UI_DEFAULT_STAFF_COLOR', default: '#0f766e'),
         'default_label_color' => EnvSetting::hexColor('SWAYY_UI_DEFAULT_LABEL_COLOR', default: '#6b7280'),
+        'table_free_color' => EnvSetting::hexColor('SWAYY_UI_TABLE_FREE_COLOR', default: '#22c55e'),
+        'table_occupied_color' => EnvSetting::hexColor('SWAYY_UI_TABLE_OCCUPIED_COLOR', default: '#dc2626'),
+        'table_unsuitable_color' => EnvSetting::hexColor('SWAYY_UI_TABLE_UNSUITABLE_COLOR', default: '#fde68a'),
+        'table_unavailable_color' => EnvSetting::hexColor('SWAYY_UI_TABLE_UNAVAILABLE_COLOR', default: '#e7e5e4'),
+        'table_no_show_color' => EnvSetting::hexColor('SWAYY_UI_TABLE_NO_SHOW_COLOR', default: '#a855f7'),
         'widget_label_max' => EnvSetting::integer('SWAYY_UI_WIDGET_LABEL_MAX', default: 40, min: 10, max: 100),
         'tag_name_max' => EnvSetting::integer('SWAYY_UI_TAG_NAME_MAX', default: 40, min: 10, max: 255),
     ],

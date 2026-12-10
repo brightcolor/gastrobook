@@ -74,7 +74,11 @@ wenn dort niemand sitzen kann.
 Optional sieht auch der Gast den Plan auf der Buchungsseite. Du schaltest ihn
 unter **Einstellungen › Buchungen ›
 Buchungsseite & Widget** mit „Tischplan zeigen“ ein. Der Gast sieht, welche
-Tische zu seiner Zeit frei sind, und kann sich einen aussuchen.
+Tische zu seiner Zeit frei sind, und kann sich einen aussuchen. Freie Tische
+sind grün, belegte rot. Gelbe Tische passen nicht zur Gruppengröße, hellgraue
+sind online nicht buchbar. Der gewählte Tisch steht danach auf der
+Bestätigungsseite und in der Bestätigungsmail. Wer die Vorlage der
+Bestätigung selbst angepasst hat, setzt dort `Tisch: {table_name}` ein.
 
 **Der Gast sieht nie, wer wo sitzt** – nur frei, belegt oder ungeeignet. Namen
 und Zeiten anderer Gäste bleiben verborgen.

@@ -54,7 +54,7 @@ class NotificationTemplateController extends Controller
                     'key' => $key,
                     'label' => $this->label($key, $salon),
                     'subject' => $override->subject ?? $default['subject'],
-                    'body' => $override->body ?? $default['body'],
+                    'body' => $override->body ?? ($salon ? self::withoutRestaurantLines($default['body']) : $default['body']),
                     'customized' => $override !== null,
                 ];
             })
@@ -116,6 +116,14 @@ class NotificationTemplateController extends Controller
         $this->audit->log('template.reset', null, null, ['key' => $key]);
 
         return $this->saved($request, __('Vorlage „:name“ auf Standard zurückgesetzt.', ['name' => $this->label($key, $tenant->isSalon())]), reload: true);
+    }
+
+    /** Zeilen mit Tisch- oder Raumplatzhalter haben in einem Salon keinen Inhalt. */
+    private static function withoutRestaurantLines(string $body): string
+    {
+        $placeholders = implode('|', self::RESTAURANT_PLACEHOLDERS);
+
+        return (string) preg_replace('/^.*\{(?:'.$placeholders.')\}.*\R/mu', '', $body);
     }
 
     private function label(string $key, bool $salon): string

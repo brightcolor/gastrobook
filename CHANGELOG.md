@@ -1,5 +1,23 @@
 # Changelog
 
+## [@@VERSION@@] – 2026-12-10
+
+### Belegte Tische rot, freie grün
+
+- Alle Tischpläne zeigen freie Tische grün und belegte rot: der Plan auf der
+  Buchungsseite, die Tischwahl beim Anlegen einer Reservierung und der
+  Tischplan unter **Service**. Gäste sehen beim Antippen oder Überfahren
+  zusätzlich „frei“ oder „belegt“.
+- Die Legende auf der Buchungsseite erklärt jetzt auch die gelben Tische
+  („Größe passt nicht“).
+- Das No-Show-Risiko ist im Tischplan jetzt lila, damit Rot allein „belegt“
+  bedeutet.
+- Die Reservierungsbestätigung per Mail nennt den Tisch. Selbst angepasste
+  Vorlagen bleiben, wie sie sind; dort hilft der Platzhalter `{table_name}`.
+- Neue Einstellungen `SWAYY_UI_TABLE_FREE_COLOR` (Vorgabe `#22c55e`) und
+  `SWAYY_UI_TABLE_OCCUPIED_COLOR` (Vorgabe `#dc2626`), dazu je eine für „passt
+  nicht“, „nicht buchbar“ und das No-Show-Risiko.
+
 ## [1.145.2] – 2026-12-01
 
 ### Buchbare Saison auch im Salon

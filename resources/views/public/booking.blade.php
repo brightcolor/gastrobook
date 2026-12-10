@@ -3,6 +3,10 @@
 @section('content')
 @php
     $du = $settings->guest_address === 'du';
+    // Farben der Tische im Plan; Schlüssel wie die Zustände, die der Plan liefert.
+    $tableColors = \App\Support\TableColors::all();
+    $planColors = ['available' => $tableColors['free'], 'occupied' => $tableColors['occupied'],
+        'unsuitable' => $tableColors['unsuitable'], 'unavailable' => $tableColors['unavailable']];
     // Gibt der Betrieb jede Buchung selbst frei, schickt der Gast eine Anfrage.
     $isRequest = $settings->freigabeVonHand();
     // Hinweis zum gehaltenen Tisch (Tisch beim Buchen halten), in der Anrede des Betriebs.
@@ -544,11 +548,12 @@ details > summary::-webkit-details-marker { display: none; }
                         </button>
                         <span id="zoneActiveLabel" class="ml-2 text-sm font-semibold"></span>
                     </div>
-                    <div class="mb-3 flex items-center justify-between">
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-sm font-semibold">Tisch wählen <span class="font-normal text-stone-400">(optional)</span></span>
-                        <span class="flex gap-3 text-xs text-stone-400">
-                            <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-[#34d399]"></span>frei</span>
-                            <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-[#d6d3d1]"></span>belegt</span>
+                        <span class="flex flex-wrap gap-3 text-xs text-stone-500">
+                            <span class="flex items-center gap-1 whitespace-nowrap"><span class="inline-block h-2 w-2 rounded-sm" style="background:{{ $tableColors['free']['background'] }}"></span>frei</span>
+                            <span class="flex items-center gap-1 whitespace-nowrap"><span class="inline-block h-2 w-2 rounded-sm" style="background:{{ $tableColors['occupied']['background'] }}"></span>belegt</span>
+                            <span class="flex items-center gap-1 whitespace-nowrap"><span class="inline-block h-2 w-2 rounded-sm" style="background:{{ $tableColors['unsuitable']['background'] }}"></span>Größe passt nicht</span>
                         </span>
                     </div>
                     <div id="roomTabs" class="mb-2 flex flex-wrap gap-2"></div>
@@ -1186,7 +1191,8 @@ details > summary::-webkit-details-marker { display: none; }
             room.tables.forEach(t => { maxX = Math.max(maxX, t.pos_x + t.width); maxY = Math.max(maxY, t.pos_y + t.height); });
             const cw = fpCanvas.clientWidth || 600, ch = fpCanvas.clientHeight || 280;
             const scale = Math.min((cw - pad * 2) / Math.max(maxX, 1), (ch - pad * 2) / Math.max(maxY, 1), 1);
-            const colors = { available: '#34d399', occupied: '#d6d3d1', unsuitable: '#fde68a', unavailable: '#e7e5e4' };
+            const colors = @json($planColors);
+            const statusLabels = { available: 'frei', occupied: 'belegt', unsuitable: 'Größe passt nicht', unavailable: 'nicht buchbar' };
 
             // Zone highlight overlay (SVG)
             const zones = room.zones || [];
@@ -1217,16 +1223,18 @@ details > summary::-webkit-details-marker { display: none; }
                     ? pointInPolygon(t.pos_x + t.width / 2, t.pos_y + t.height / 2, activeZoneFilter.points)
                     : true;
                 const el = document.createElement('button'); el.type = 'button';
-                el.title = 'Tisch ' + t.name + ' · ' + t.capacity + ' Pers.'; el.dataset.tableId = t.id;
+                el.title = 'Tisch ' + t.name + ' · ' + t.capacity + ' Pers. · ' + (statusLabels[t.status] || 'nicht buchbar'); el.dataset.tableId = t.id;
+                el.setAttribute('aria-label', el.title);
+                const tone = colors[t.status] || colors.unavailable;
                 const selectable = t.selectable && inActiveZone;
                 Object.assign(el.style, {
                     position: 'absolute',
                     left: (pad + t.pos_x * scale) + 'px', top: (pad + t.pos_y * scale) + 'px',
                     width: Math.max(28, t.width * scale) + 'px', height: Math.max(28, t.height * scale) + 'px',
-                    background: colors[t.status] || '#d6d3d1',
+                    background: tone.background,
                     borderRadius: t.shape === 'round' ? '50%' : '8px',
                     border: '2px solid rgba(0,0,0,.12)',
-                    fontSize: '11px', fontWeight: '600', color: '#1c1917',
+                    fontSize: '11px', fontWeight: '600', color: tone.text,
                     transform: t.rotation ? 'rotate(' + t.rotation + 'deg)' : '',
                     opacity: (activeZoneFilter && !inActiveZone) ? '0.3' : '1',
                 });

@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Neue Reservierung')
 @section('content')
+@php($tableColors = \App\Support\TableColors::all())
 <h1 class="mb-5 text-2xl font-bold">Neue Reservierung</h1>
 
 <form method="POST" action="{{ route('admin.reservations.store') }}" class="max-w-3xl space-y-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
@@ -59,8 +60,8 @@
         <div class="mb-1 flex items-center justify-between">
             <label class="block text-sm font-semibold">Tische <span class="font-normal text-stone-400">(leer = automatische Zuweisung)</span><span class="tip" tabindex="0" data-tip="Ohne Auswahl sucht das System selbst den kleinsten passenden freien Tisch. Wähle nur dann selbst, wenn der Gast einen bestimmten Platz möchte – dann wird deine Wahl nicht überstimmt.">?</span></label>
             <span class="flex gap-3 text-xs text-stone-400">
-                <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-emerald-400"></span>frei</span>
-                <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-stone-300"></span>belegt</span>
+                <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm" style="background:{{ $tableColors['free']['background'] }}"></span>frei</span>
+                <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm" style="background:{{ $tableColors['occupied']['background'] }}"></span>belegt</span>
                 <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-amber-300"></span>Größe passt nicht</span>
             </span>
         </div>
@@ -179,11 +180,16 @@
         });
     }
 
+    const planColors = @json($tableColors);
+    // Helle Fläche mit kräftigem Rand in der Farbe des Zustands.
+    const tinted = c => `background:color-mix(in oklab, ${c} 25%, white);border-color:${c};color:color-mix(in oklab, ${c} 45%, black)`;
+
     function tableColors(t) {
         if (selected.has(t.id)) return 'background:#0f766e;border-color:#0f766e;color:#fff';
-        if (t.status === 'occupied' || t.status === 'blocked') return 'background:#e7e5e4;border-color:#d6d3d1;color:#a8a29e';
+        if (t.status === 'occupied') return tinted(planColors.occupied.background);
+        if (t.status === 'blocked') return 'background:#e7e5e4;border-color:#d6d3d1;color:#a8a29e';
         if (t.status === 'unsuitable') return 'background:#fef3c7;border-color:#fcd34d;color:#92400e';
-        return 'background:#d1fae5;border-color:#34d399;color:#065f46';
+        return tinted(planColors.free.background);
     }
 
     function renderRoom() {
