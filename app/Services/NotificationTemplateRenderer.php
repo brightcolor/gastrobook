@@ -24,6 +24,8 @@ class NotificationTemplateRenderer
 
         $subject = $template['subject'];
         $body = self::dropEmptyLines($template['body'], $placeholders);
+        // „Tisch: Tisch 7“ vermeiden: In dieser Zeile entfällt das Wort im Namen.
+        $body = str_replace('Tisch: {table_name}', 'Tisch: '.self::tableNamesAfterLabel($reservation), $body);
 
         foreach ($placeholders as $name => $value) {
             $subject = str_replace('{'.$name.'}', (string) $value, $subject);
@@ -31,6 +33,13 @@ class NotificationTemplateRenderer
         }
 
         return ['subject' => $subject, 'body' => $body];
+    }
+
+    private static function tableNamesAfterLabel(Reservation $reservation): string
+    {
+        return $reservation->tables
+            ->map(fn ($table): string => (string) preg_replace('/^Tisch\s+/iu', '', (string) $table->name))
+            ->implode(', ');
     }
 
     /**
@@ -158,7 +167,7 @@ class NotificationTemplateRenderer
             return [
                 'reservation_confirmed' => [
                     'subject' => 'Reservierungsbestätigung – {location_name} am {reservation_date}',
-                    'body' => "Hallo {guest_name},\n\nwir haben deinen Tisch reserviert und freuen uns auf deinen Besuch.\n\nDatum: {reservation_date}\nUhrzeit: {reservation_time} Uhr\nPersonen: {party_size}\nReservierungsnummer: {reservation_code}\n\nReservierung ändern oder stornieren: {cancel_link}\n\nBis bald!\n{location_name}",
+                    'body' => "Hallo {guest_name},\n\nwir haben deinen Tisch reserviert und freuen uns auf deinen Besuch.\n\nDatum: {reservation_date}\nUhrzeit: {reservation_time} Uhr\nPersonen: {party_size}\nTisch: {table_name}\nReservierungsnummer: {reservation_code}\n\nReservierung ändern oder stornieren: {cancel_link}\n\nBis bald!\n{location_name}",
                 ],
                 'reservation_requested' => [
                     'subject' => 'Deine Anfrage ist angekommen – {location_name}',
@@ -202,7 +211,7 @@ class NotificationTemplateRenderer
         return [
             'reservation_confirmed' => [
                 'subject' => 'Reservierungsbestätigung – {location_name} am {reservation_date}',
-                'body' => "Hallo {guest_name},\n\nwir haben Ihren Tisch reserviert und freuen uns auf Ihren Besuch.\n\nDatum: {reservation_date}\nUhrzeit: {reservation_time} Uhr\nPersonen: {party_size}\nReservierungsnummer: {reservation_code}\n\nReservierung ändern oder stornieren: {cancel_link}\n\nBis bald!\n{location_name}",
+                'body' => "Hallo {guest_name},\n\nwir haben Ihren Tisch reserviert und freuen uns auf Ihren Besuch.\n\nDatum: {reservation_date}\nUhrzeit: {reservation_time} Uhr\nPersonen: {party_size}\nTisch: {table_name}\nReservierungsnummer: {reservation_code}\n\nReservierung ändern oder stornieren: {cancel_link}\n\nBis bald!\n{location_name}",
             ],
             'reservation_requested' => [
                 'subject' => 'Ihre Anfrage ist angekommen – {location_name}',

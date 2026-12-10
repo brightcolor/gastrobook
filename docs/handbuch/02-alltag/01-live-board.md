@@ -23,13 +23,16 @@ oder eine feste Reservierung.
 
 | Farbe | Bedeutung |
 |---|---|
-| grau | frei |
+| grün | frei |
 | gelb | Ankunft in weniger als einer Stunde |
 | orange | Ankunft in der nächsten halben Stunde – Tisch sollte bereit sein |
-| grün | Gäste sitzen |
-| blau | teilweise eingetroffen |
-| rot | erhöhtes No-Show-Risiko |
-| dunkel/schraffiert | Tisch gesperrt (siehe *Tischplan*, „Einen Tisch sperren“) |
+| blau | erwartet |
+| rot | belegt, die Gäste sitzen |
+| gelb mit rotem Rand | erhöhtes No-Show-Risiko |
+| gestrichelt | Tisch gesperrt (siehe *Tischplan*, „Einen Tisch sperren“) |
+
+Der Tischplan unter **Service › Tischplan** nutzt dieselben Farben für frei
+und belegt; ein No-Show-Risiko ist dort lila.
 
 Ein Tipp auf einen Tisch öffnet ein Fenster mit Belegung, Zeiten, Gastname und
 Telefonnummer. Von dort aus kannst du direkt:

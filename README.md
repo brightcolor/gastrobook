@@ -407,6 +407,11 @@ Die Navigation kommt aus einer Quelle, [`config/navigation.php`](config/navigati
 | `SWAYY_UI_DEFAULT_BRAND_COLOR` | `#0f766e` | Markenfarbe, solange ein Betrieb keine eigene gewählt hat (`#rrggbb`) |
 | `SWAYY_UI_DEFAULT_STAFF_COLOR` | `#0f766e` | Farbe, die „Person hinzufügen“ im Salon vorschlägt (`#rrggbb`) |
 | `SWAYY_UI_DEFAULT_LABEL_COLOR` | `#6b7280` | Farbe für neue Tags und Leistungen (`#rrggbb`) |
+| `SWAYY_UI_TABLE_FREE_COLOR` | `#22c55e` | Farbe freier Tische in allen Tischplänen (`#rrggbb`) |
+| `SWAYY_UI_TABLE_OCCUPIED_COLOR` | `#dc2626` | Farbe belegter Tische in allen Tischplänen (`#rrggbb`) |
+| `SWAYY_UI_TABLE_UNSUITABLE_COLOR` | `#fde68a` | Buchungsseite: Tisch passt nicht zur Gruppengröße (`#rrggbb`) |
+| `SWAYY_UI_TABLE_UNAVAILABLE_COLOR` | `#e7e5e4` | Buchungsseite: Tisch ist online nicht buchbar (`#rrggbb`) |
+| `SWAYY_UI_TABLE_NO_SHOW_COLOR` | `#a855f7` | Tischplan unter Service: erhöhtes No-Show-Risiko (`#rrggbb`) |
 | `SWAYY_UI_WIDGET_LABEL_MAX` | `40` | Längster Text auf dem Buchungsknopf und dem Link für die eigene Website in Zeichen (10 bis 100) |
 | `SWAYY_UI_TAG_NAME_MAX` | `40` | Längster Name eines Tags in Zeichen (10 bis 255) |
 | `SWAYY_NAV_MOBILE_BAR_MAX` | `4` | Einträge in der unteren Leiste auf dem Smartphone, dazu kommt „Mehr“ (1 bis 4) |

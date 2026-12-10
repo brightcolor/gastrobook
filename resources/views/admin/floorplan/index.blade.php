@@ -2,6 +2,7 @@
 @section('title', 'Tischplan')
 @php($canEdit = auth()->user()->canInTenant('floorplan.update', app(\App\Support\TenantContext::class)->tenant(), $location))
 @section('content')
+@php($tableColors = \App\Support\TableColors::all())
 <div class="fp">
     <div class="fp-bar">
         <div class="fp-bar-l">
@@ -1432,11 +1433,11 @@
 </script>
 
 <style>
-    .fp { --r-free:#34d399; --d-free:#059669;
+    .fp, .fp-popup { --r-free:{{ $tableColors['free']['background'] }}; --d-free:color-mix(in oklab, var(--r-free) 75%, black);
           --r-soon:#fbbf24; --d-soon:#d97706;
           --r-awaiting:#fb923c; --d-awaiting:#ea580c;
-          --r-occupied:#60a5fa; --d-occupied:#2563eb;
-          --r-no_show_risk:#f87171; --d-no_show_risk:#dc2626;
+          --r-occupied:{{ $tableColors['occupied']['background'] }}; --d-occupied:color-mix(in oklab, var(--r-occupied) 80%, black);
+          --r-no_show_risk:{{ $tableColors['no_show']['background'] }}; --d-no_show_risk:color-mix(in oklab, var(--r-no_show_risk) 75%, black);
           --r-blocked:#a8a29e; --d-blocked:#78716c; }
 
     /* Toolbar */
@@ -1525,11 +1526,11 @@
         box-shadow:0 6px 14px rgba(0,0,0,.22), 0 24px 36px -16px rgba(0,0,0,.55); }
     .floor-room .table-el.selected { outline:2px solid #0f766e; outline-offset:2px; }
 
-    .table-el.st-free{--ring:var(--r-free);--tint:#ecfdf5;--dot:var(--d-free)}
+    .table-el.st-free{--ring:var(--r-free);--tint:color-mix(in oklab, var(--r-free) 18%, white);--dot:var(--d-free)}
     .table-el.st-soon{--ring:var(--r-soon);--tint:#fffbeb;--dot:var(--d-soon)}
     .table-el.st-awaiting{--ring:var(--r-awaiting);--tint:#fff7ed;--dot:var(--d-awaiting)}
-    .table-el.st-occupied{--ring:var(--r-occupied);--tint:#eff6ff;--dot:var(--d-occupied)}
-    .table-el.st-no_show_risk{--ring:var(--r-no_show_risk);--tint:#fef2f2;--dot:var(--d-no_show_risk)}
+    .table-el.st-occupied{--ring:var(--r-occupied);--tint:color-mix(in oklab, var(--r-occupied) 35%, white);--dot:var(--d-occupied)}
+    .table-el.st-no_show_risk{--ring:var(--r-no_show_risk);--tint:color-mix(in oklab, var(--r-no_show_risk) 10%, white);--dot:var(--d-no_show_risk)}
     .table-el.st-blocked{--ring:var(--r-blocked);--tint:#f5f5f4;--dot:var(--d-blocked); border-style:dashed}
 
     .floor-room .tbl-label { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; pointer-events:none; gap:1px; }
@@ -1562,9 +1563,9 @@
         border:1px solid #e7e5e4; box-shadow:0 20px 40px -12px rgba(0,0,0,.35); }
     @media(min-width:768px){ .fp-popup{ inset-inline:auto; right:24px; width:340px; } }
     .fp-popup .pp-head { display:flex; align-items:flex-start; justify-content:space-between; padding:14px 16px; }
-    .fp-popup .pp-head.st-free{background:#ecfdf5} .fp-popup .pp-head.st-soon{background:#fffbeb}
-    .fp-popup .pp-head.st-awaiting{background:#fff7ed} .fp-popup .pp-head.st-occupied{background:#eff6ff}
-    .fp-popup .pp-head.st-no_show_risk{background:#fef2f2} .fp-popup .pp-head.st-blocked{background:#f5f5f4}
+    .fp-popup .pp-head.st-free{background:color-mix(in oklab, var(--r-free) 10%, white)} .fp-popup .pp-head.st-soon{background:#fffbeb}
+    .fp-popup .pp-head.st-awaiting{background:#fff7ed} .fp-popup .pp-head.st-occupied{background:color-mix(in oklab, var(--r-occupied) 14%, white)}
+    .fp-popup .pp-head.st-no_show_risk{background:color-mix(in oklab, var(--r-no_show_risk) 10%, white)} .fp-popup .pp-head.st-blocked{background:#f5f5f4}
     .fp-popup .pp-title { font-size:17px; font-weight:800; }
     .fp-popup .pp-cap { font-size:12px; color:#78716c; margin-top:2px; }
     .fp-popup .pp-x { border:none; background:rgba(0,0,0,.05); width:28px; height:28px; border-radius:8px; cursor:pointer; color:#78716c; }
